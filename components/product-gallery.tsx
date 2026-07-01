@@ -3,10 +3,12 @@
 import { X, ZoomIn } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
+import { placeholderImage } from "@/lib/format";
 
 export function ProductGallery({ images, name }: { images: string[]; name: string }) {
-  const gallery = images.length ? images : ["https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1400&q=80"];
-  const [active, setActive] = useState(gallery[0]);
+ const gallery = images.length ? images : [placeholderImage];
+
+const [active, setActive] = useState(gallery[0]);
   const [lightbox, setLightbox] = useState(false);
 
   return (

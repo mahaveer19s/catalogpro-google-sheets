@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProductFilters } from "@/components/product-filters";
+import { ProductsUnavailable } from "@/components/products-unavailable";
 import { SectionHeading } from "@/components/section-heading";
 import { getCategories, getProducts } from "@/lib/products";
 
@@ -28,7 +29,7 @@ export default async function CategoryPage({ params }: Props) {
     <section className="premium-gradient min-h-screen px-4 pb-20 pt-36">
       <SectionHeading eyebrow="Category" title={name} text="Filtered instantly from the same Google Sheet catalogue." />
       <div className="mx-auto max-w-7xl">
-        <ProductFilters products={products} categories={categories} initialCategory={name} />
+        {products.length > 0 ? <ProductFilters products={products} categories={categories} initialCategory={name} /> : <ProductsUnavailable />}
       </div>
     </section>
   );

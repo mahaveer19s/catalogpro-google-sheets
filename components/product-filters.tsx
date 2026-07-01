@@ -3,8 +3,29 @@
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ProductCard } from "@/components/product-card";
-import { filterProducts } from "@/lib/products";
 import type { Product } from "@/lib/types";
+
+function filterClientProducts(
+  products: Product[],
+  filters: { search?: string; category?: string; sort?: "newest" | "price-low" | "price-high" | "name"; featured?: boolean; maxPrice?: number }
+) {
+  const query = (filters.search || "").toLowerCase();
+  let result = products.filter((product) => {
+    const searchable = `${product.name} ${product.category} ${product.shortDescription} ${product.id}`.toLowerCase();
+    const price = product.offerPrice || product.price;
+    return (
+      (!query || searchable.includes(query)) &&
+      (!filters.category || product.category === filters.category) &&
+      (!filters.featured || product.featured) &&
+      (!filters.maxPrice || price <= filters.maxPrice)
+    );
+  });
+
+  if (filters.sort === "price-low") result = [...result].sort((a, b) => (a.offerPrice || a.price) - (b.offerPrice || b.price));
+  if (filters.sort === "price-high") result = [...result].sort((a, b) => (b.offerPrice || b.price) - (a.offerPrice || a.price));
+  if (filters.sort === "name") result = [...result].sort((a, b) => a.name.localeCompare(b.name));
+  return result;
+}
 
 export function ProductFilters({ products, categories, initialCategory }: { products: Product[]; categories: string[]; initialCategory?: string }) {
   const [search, setSearch] = useState("");
@@ -14,7 +35,7 @@ export function ProductFilters({ products, categories, initialCategory }: { prod
   const [maxPrice, setMaxPrice] = useState("");
 
   const filtered = useMemo(
-    () => filterProducts(products, { search, category, sort, featured, maxPrice: maxPrice ? Number(maxPrice) : undefined }),
+    () => filterClientProducts(products, { search, category, sort, featured, maxPrice: maxPrice ? Number(maxPrice) : undefined }),
     [products, search, category, sort, featured, maxPrice]
   );
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
 import { SectionHeading } from "@/components/section-heading";
 import { businessName } from "@/lib/format";
+import { publicConfig } from "@/lib/public-config";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -11,12 +12,12 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  const map = process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_URL;
+  const map = publicConfig.googleMapsEmbedUrl;
   const contactItems = [
-    { Icon: MapPin, text: process.env.NEXT_PUBLIC_ADDRESS || "Your showroom, city, India" },
+    { Icon: MapPin, text: publicConfig.address || "Your showroom, city, India" },
     { Icon: Clock, text: "Mon-Sat, 10:00 AM to 7:00 PM" },
-    { Icon: Phone, text: process.env.NEXT_PUBLIC_PHONE_NUMBER || "+91 99999 99999" },
-    { Icon: Mail, text: process.env.NEXT_PUBLIC_EMAIL || "hello@example.com" }
+    { Icon: Phone, text: publicConfig.phoneNumber || "+91 99999 99999" },
+    { Icon: Mail, text: publicConfig.email || "hello@example.com" }
   ];
 
   return (
@@ -30,7 +31,7 @@ export default function ContactPage() {
               <p className="font-semibold">{text}</p>
             </div>
           ))}
-          <Link href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || ""}`} className="flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-4 font-bold text-white">
+          <Link href={publicConfig.whatsappNumber ? `https://wa.me/${publicConfig.whatsappNumber}` : "/contact"} className="flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-4 font-bold text-white">
             <MessageCircle size={18} /> Chat on WhatsApp
           </Link>
           {map && <iframe src={map} className="h-72 w-full rounded-3xl border-0 shadow-sm" loading="lazy" />}

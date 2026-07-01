@@ -2,10 +2,12 @@ import { ArrowRight, CheckCircle2, Sparkles, TrendingUp, Users } from "lucide-re
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
+import { ProductsUnavailable } from "@/components/products-unavailable";
 import { SectionHeading } from "@/components/section-heading";
 import { ButtonLink } from "@/components/ui/button";
 import { businessName, siteUrl, tagline } from "@/lib/format";
-import { getCategories, getProducts } from "@/lib/products";
+import { getCategories, getFeaturedProducts, getLatestProducts, getProducts } from "@/lib/products";
+import { publicConfig } from "@/lib/public-config";
 
 export const revalidate = 300;
 
@@ -18,11 +20,12 @@ const benefits = [
 export default async function Home() {
   const products = await getProducts();
   const categories = await getCategories();
-  const featured = products.filter((product) => product.featured).slice(0, 6);
+  const featured = getFeaturedProducts(products, 6);
+  const latest = getLatestProducts(products, 6);
 
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: businessName, url: siteUrl, contactPoint: { "@type": "ContactPoint", telephone: process.env.NEXT_PUBLIC_PHONE_NUMBER, contactType: "sales" } }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: businessName, url: siteUrl, email: publicConfig.email, address: publicConfig.address, contactPoint: { "@type": "ContactPoint", telephone: publicConfig.phoneNumber, contactType: "sales" } }} />
       <section className="premium-gradient relative overflow-hidden px-4 pb-20 pt-36 md:pt-44">
         <div className="absolute left-10 top-36 h-24 w-24 rounded-full bg-brand-500/20 blur-2xl" />
         <div className="absolute right-16 top-28 h-32 w-32 rounded-full bg-accent/20 blur-2xl" />
@@ -43,7 +46,7 @@ export default async function Home() {
           <div className="relative">
             <div className="rounded-[2rem] bg-white/70 p-3 shadow-premium backdrop-blur-xl">
               <div className="grid gap-3">
-                {products.slice(0, 3).map((product) => (
+                {latest.slice(0, 3).map((product) => (
                   <Link key={product.id} href={`/products/${encodeURIComponent(product.id)}`} className="flex items-center gap-4 rounded-3xl bg-white p-4 transition hover:-translate-y-1">
                     <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 font-black text-brand-600">{product.category.slice(0, 2).toUpperCase()}</div>
                     <div className="min-w-0 flex-1">
@@ -59,27 +62,42 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="px-4 py-20">
-        <SectionHeading eyebrow="Categories" title="Browse by business line" text="Furniture, machinery, electronics, interiors, construction, fashion, automobiles, and more." />
-        <div className="mx-auto grid max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((category) => (
-            <Link key={category} href={`/categories/${encodeURIComponent(category)}`} className="group rounded-3xl border border-white bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-premium">
-              <div className="mb-8 grid h-12 w-12 place-items-center rounded-2xl bg-ink font-bold text-white">{category.slice(0, 2).toUpperCase()}</div>
-              <h3 className="text-xl font-bold">{category}</h3>
-              <p className="mt-2 text-sm text-slate-500">View products <ArrowRight className="inline" size={15} /></p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {products.length === 0 ? (
+        <section className="px-4 py-20">
+          <div className="mx-auto max-w-7xl">
+            <ProductsUnavailable />
+          </div>
+        </section>
+      ) : (
+        <section className="px-4 py-20">
+          <SectionHeading eyebrow="Categories" title="Browse by business line" text="Categories are generated automatically from the connected Google Sheet." />
+          <div className="mx-auto grid max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {categories.map((category) => (
+              <Link key={category} href={`/categories/${encodeURIComponent(category)}`} className="group rounded-3xl border border-white bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-premium">
+                <div className="mb-8 grid h-12 w-12 place-items-center rounded-2xl bg-ink font-bold text-white">{category.slice(0, 2).toUpperCase()}</div>
+                <h3 className="text-xl font-bold">{category}</h3>
+                <p className="mt-2 text-sm text-slate-500">View products <ArrowRight className="inline" size={15} /></p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
-      <section className="bg-white px-4 py-20">
+      {featured.length > 0 && <section className="bg-white px-4 py-20">
         <SectionHeading eyebrow="Featured" title="High-converting product cards" text="Designed for enquiry, booking, WhatsApp conversations, and product discovery." />
         <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {(featured.length ? featured : products).slice(0, 6).map((product) => <ProductCard key={product.id} product={product} />)}
+          {featured.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
-      </section>
+      </section>}
 
-      <section className="px-4 py-20">
+      {latest.length > 0 && <section className="px-4 py-20">
+        <SectionHeading eyebrow="Latest" title="Recently added products" text="Latest rows from the Google Sheet appear here automatically." />
+        <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {latest.map((product) => <ProductCard key={product.id} product={product} />)}
+        </div>
+      </section>}
+
+      <section className="bg-white px-4 py-20">
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-3">
           {benefits.map(({ title, text, Icon }) => (
             <div key={title} className="rounded-3xl bg-white p-8 shadow-sm">

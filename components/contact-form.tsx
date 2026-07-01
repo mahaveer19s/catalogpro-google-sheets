@@ -2,6 +2,7 @@
 
 import { Send } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { publicConfig } from "@/lib/public-config";
 
 type ContactValues = {
   name: string;
@@ -15,7 +16,7 @@ export function ContactForm() {
   const { register, handleSubmit, reset } = useForm<ContactValues>();
   const onSubmit = (values: ContactValues) => {
     const message = `Hello, I am ${values.name} from ${values.city}. ${values.requirement}. Phone: ${values.phone}. Email: ${values.email}`;
-    window.open(`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || ""}?text=${encodeURIComponent(message)}`, "_blank");
+    window.open(`https://wa.me/${publicConfig.whatsappNumber}?text=${encodeURIComponent(message)}`, "_blank");
     reset();
   };
 

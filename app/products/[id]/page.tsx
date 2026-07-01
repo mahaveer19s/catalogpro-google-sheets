@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/json-ld";
 import { LeadButtons } from "@/components/lead-buttons";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductCard } from "@/components/product-card";
+import { ProductsUnavailable } from "@/components/products-unavailable";
 import { formatCurrency, productUrl, siteUrl } from "@/lib/format";
 import { getProduct, getProducts } from "@/lib/products";
 
@@ -38,12 +39,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductDetailPage({ params }: Props) {
   const { id } = await params;
   const product = await getProduct(id);
+  const products = await getProducts();
+  if (!product && products.length === 0) {
+    return (
+      <section className="premium-gradient min-h-screen px-4 pb-20 pt-36">
+        <div className="mx-auto max-w-7xl">
+          <ProductsUnavailable />
+        </div>
+      </section>
+    );
+  }
   if (!product) notFound();
-  const related = (await getProducts()).filter((item) => item.category === product.category && item.id !== product.id).slice(0, 3);
+  const related = products.filter((item) => item.category === product.category && item.id !== product.id).slice(0, 3);
+  const productPageUrl = productUrl(product);
 
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Product", name: product.name, sku: product.id, category: product.category, image: product.images, description: product.fullDescription || product.shortDescription, offers: { "@type": "Offer", priceCurrency: "INR", price: product.offerPrice || product.price || 0, availability: "https://schema.org/InStock", url: `${siteUrl}/products/${product.id}` } }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Product", name: product.name, sku: product.id, category: product.category, image: product.images, description: product.fullDescription || product.shortDescription, offers: { "@type": "Offer", priceCurrency: "INR", price: product.offerPrice || product.price, availability: "https://schema.org/InStock", url: productPageUrl } }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: siteUrl }, { "@type": "ListItem", position: 2, name: "Products", item: `${siteUrl}/products` }, { "@type": "ListItem", position: 3, name: product.name, item: productPageUrl }] }} />
       <section className="premium-gradient px-4 pb-16 pt-36">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.05fr_0.95fr]">
           <ProductGallery images={product.images} name={product.name} />

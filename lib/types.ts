@@ -4,7 +4,7 @@ export type Product = {
   name: string;
   shortDescription: string;
   fullDescription: string;
-  price: number | null;
+  price: number;
   offerPrice: number | null;
   whatsappNumber: string;
   bookButtonText: string;

@@ -4,6 +4,7 @@ import { Copy, MessageCircle, Phone, Send, Share2 } from "lucide-react";
 import Link from "next/link";
 import { formLink, whatsappLink } from "@/lib/format";
 import type { Product } from "@/lib/types";
+import { publicConfig } from "@/lib/public-config";
 
 export function LeadButtons({ product }: { product: Product }) {
   const copy = async () => {
@@ -22,7 +23,7 @@ export function LeadButtons({ product }: { product: Product }) {
       <Link href={whatsappLink(product)} target="_blank" className="flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-4 text-sm font-bold text-white">
         <MessageCircle size={18} /> WhatsApp
       </Link>
-      <Link href={`tel:${process.env.NEXT_PUBLIC_PHONE_NUMBER || ""}`} className="flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-4 text-sm font-bold">
+      <Link href={`tel:${publicConfig.phoneNumber}`} className="flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-4 text-sm font-bold">
         <Phone size={18} /> Call
       </Link>
       <div className="grid grid-cols-2 gap-3">

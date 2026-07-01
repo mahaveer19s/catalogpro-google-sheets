@@ -1,11 +1,11 @@
 import { ArrowUpRight, BadgeCheck, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { formatCurrency, formLink, whatsappLink } from "@/lib/format";
+import { formatCurrency, formLink, getProductImage, whatsappLink } from "@/lib/format";
 import type { Product } from "@/lib/types";
 
 export function ProductCard({ product }: { product: Product }) {
-  const image = product.images[0] || "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1400&q=80";
+  const image = getProductImage(product);
 
   return (
     <article className="group relative overflow-hidden rounded-3xl border border-white/80 bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-premium">

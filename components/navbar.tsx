@@ -5,6 +5,7 @@ import { Menu, Phone, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { businessName } from "@/lib/format";
+import { publicConfig } from "@/lib/public-config";
 
 const nav = [
   ["Home", "/"],
@@ -16,7 +17,7 @@ const nav = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
-  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999";
+  const whatsapp = publicConfig.whatsappNumber;
 
   return (
     <header className="fixed left-0 right-0 top-0 z-50 px-4 py-3">
@@ -33,7 +34,7 @@ export function Navbar() {
           ))}
         </div>
         <div className="hidden items-center gap-2 md:flex">
-          <Link href={`https://wa.me/${whatsapp}`} className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold hover:border-brand-500">
+          <Link href={whatsapp ? `https://wa.me/${whatsapp}` : "/contact"} className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold hover:border-brand-500">
             WhatsApp
           </Link>
           <Link href="/contact" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-glow">
@@ -52,7 +53,7 @@ export function Navbar() {
                 {label}
               </Link>
             ))}
-            <Link href={`tel:${process.env.NEXT_PUBLIC_PHONE_NUMBER || ""}`} className="mt-2 flex items-center gap-2 rounded-xl bg-ink px-3 py-3 font-semibold text-white">
+            <Link href={`tel:${publicConfig.phoneNumber}`} className="mt-2 flex items-center gap-2 rounded-xl bg-ink px-3 py-3 font-semibold text-white">
               <Phone size={18} /> Call Now
             </Link>
           </div>

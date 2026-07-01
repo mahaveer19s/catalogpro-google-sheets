@@ -4,6 +4,9 @@ import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { businessName, siteUrl, tagline } from "@/lib/format";
+import { logStartupValidation } from "@/lib/env";
+
+logStartupValidation();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

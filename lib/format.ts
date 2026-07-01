@@ -1,8 +1,10 @@
 import type { Product } from "@/lib/types";
+import { publicConfig } from "@/lib/public-config";
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-export const businessName = process.env.NEXT_PUBLIC_BUSINESS_NAME || "CatalogPro India";
-export const tagline = process.env.NEXT_PUBLIC_BUSINESS_TAGLINE || "Premium catalogues powered by Google Sheets";
+export const siteUrl = publicConfig.siteUrl;
+export const businessName = publicConfig.businessName;
+export const tagline = publicConfig.businessTagline;
+export const placeholderImage = "/placeholder-product.svg";
 
 export function formatCurrency(value: number | null) {
   if (!value) return "Price on request";
@@ -14,26 +16,26 @@ export function productUrl(product: Product) {
 }
 
 export function whatsappLink(product: Product) {
-  const number = product.whatsappNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
+  const number = product.whatsappNumber || publicConfig.whatsappNumber;
   const message = `Hello,\nI am interested in\n${product.name}\nProduct ID: ${product.id}\nPlease contact me.`;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
 export function formLink(product: Product) {
-  const formUrl = process.env.NEXT_PUBLIC_GOOGLE_FORM_URL || "";
+  const formUrl = publicConfig.googleFormUrl;
   if (!formUrl) return "#contact";
+  const entries = publicConfig.formEntries;
+  if (!entries.productName || !entries.productId || !entries.price || !entries.category || !entries.productUrl) return "#contact";
 
   const url = new URL(formUrl);
-  const entries = {
-    [process.env.NEXT_PUBLIC_FORM_PRODUCT_NAME_ENTRY || "product_name"]: product.name,
-    [process.env.NEXT_PUBLIC_FORM_PRODUCT_ID_ENTRY || "product_id"]: product.id,
-    [process.env.NEXT_PUBLIC_FORM_PRICE_ENTRY || "price"]: String(product.offerPrice || product.price || ""),
-    [process.env.NEXT_PUBLIC_FORM_CATEGORY_ENTRY || "category"]: product.category,
-    [process.env.NEXT_PUBLIC_FORM_PRODUCT_URL_ENTRY || "product_url"]: productUrl(product)
-  };
-
-  Object.entries(entries).forEach(([key, value]) => {
-    if (key && value) url.searchParams.set(key, value);
-  });
+  url.searchParams.set(entries.productName, product.name);
+  url.searchParams.set(entries.productId, product.id);
+  url.searchParams.set(entries.price, String(product.offerPrice || product.price));
+  url.searchParams.set(entries.category, product.category);
+  url.searchParams.set(entries.productUrl, productUrl(product));
   return url.toString();
+}
+
+export function getProductImage(product: Product) {
+  return product.images[0] || placeholderImage;
 }
